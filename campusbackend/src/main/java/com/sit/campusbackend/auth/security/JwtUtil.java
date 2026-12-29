@@ -3,7 +3,6 @@ package com.sit.campusbackend.auth.security;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -34,16 +33,16 @@ public class JwtUtil {
     public String generateToken(String email, String role) {
         Date now = new Date();
         return Jwts.builder()
-                .setSubject(email)
+                .subject(email)
                 .claim("role", role)
-                .setIssuedAt(now)
-                .setExpiration(new Date(now.getTime() + expiryMs))
-                .signWith(key, SignatureAlgorithm.HS256)
+                .issuedAt(now)
+                .expiration(new Date(now.getTime() + expiryMs))
+                .signWith(key, Jwts.SIG.HS256)
                 .compact();
     }
 
     /** Verifies signature and expiry and returns the claims; throws {@link JwtException} when invalid. */
     public Claims parse(String token) {
-        return Jwts.parserBuilder().setSigningKey(key).build().parseClaimsJws(token).getBody();
+        return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
     }
 }
